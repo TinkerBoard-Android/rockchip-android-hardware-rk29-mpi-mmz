@@ -7,7 +7,6 @@ bootstrap_go_package {
         "soong",
         "soong-android",
         "soong-cc",
-        "soong-genrule",
     ],
     srcs: [
           "Android.go",
@@ -20,17 +19,6 @@ libmpimmz_src = [
     "src/rk_ion.cpp",
     "src/rk_dmabuf.cpp",
 ]
-
-genrule {
-    name: "gen_mmz_version",
-    srcs: libmpimmz_src + [
-        "version.sh",
-        "version.h.template",
-        ".git/HEAD"
-    ],
-    out: ["version.h"],
-    cmd: "bash $(location version.sh) < $(in) > $(out)",
-}
 
 cc_libmpimmz {
    name: "cc_libmpimmz_defaults"
@@ -46,9 +34,6 @@ cc_library_shared {
     vendor_available: true,
     local_include_dirs: [
         "include",
-    ],
-    generated_headers: [
-        "gen_mmz_version",
     ],
     shared_libs: ["liblog"],
     cflags: ["-Werror"],

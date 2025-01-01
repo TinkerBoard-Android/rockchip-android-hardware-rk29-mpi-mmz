@@ -5,6 +5,7 @@ import (
     "android/soong/cc"
     "fmt"
     "strings"
+    "strconv"
 )
 
 func init() {
@@ -31,10 +32,28 @@ func Defaults(ctx android.LoadHookContext) {
     ctx.AppendProperties(p)
 }
 
+func isSupportDmaBuf(version string) bool {
+	if (len(version) == 0) {
+		return true
+    }
+
+	parts := strings.Split(version, ".")
+	if len(parts) == 0 || len(parts[0]) == 0 {
+		return true
+	}
+
+	majorVersion, err := strconv.Atoi(parts[0])
+	if err != nil {
+		return true
+	}
+
+	return majorVersion > 4
+}
+
 func getSrcs(ctx android.BaseContext) ([]string) {
     var src []string
 
-    if (strings.EqualFold(ctx.AConfig().Getenv("PRODUCT_KERNEL_VERSION"), "5.10")) {
+    if (isSupportDmaBuf(ctx.AConfig().Getenv("PRODUCT_KERNEL_VERSION"))) {
         src = append(src, "src/BufferAllocator.cpp")
     }
 
@@ -44,7 +63,7 @@ func getSrcs(ctx android.BaseContext) ([]string) {
 func getCflags(ctx android.BaseContext) ([]string) {
     var cppflags []string
 
-    if (strings.EqualFold(ctx.AConfig().Getenv("PRODUCT_KERNEL_VERSION"), "5.10")) {
+    if (isSupportDmaBuf(ctx.AConfig().Getenv("PRODUCT_KERNEL_VERSION"))) {
         cppflags = append(cppflags,"-DSUPPORT_DMABUF_ALLOCATOR=1")
     }
 
